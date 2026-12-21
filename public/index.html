@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f6ee" />
+    <title>拾片 · 视频保存工具</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <img src="/icon.svg" width="37" height="37" alt="" />拾片<span>视频保存工具</span>
+        </div>
+        <nav><button id="guide">使用指南</button><button hidden id="exit">锁定</button></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>请启用 JavaScript 后打开此工具。</noscript>
+      <div id="notice" role="alert" hidden></div>
+      <section id="lock" class="card login">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 440 360" fill="none">
+            <ellipse cx="216" cy="315" rx="153" ry="15" fill="#113d37" opacity=".09" />
+            <path
+              d="M62 119Q62 100 81 100H173L196 129H349Q366 129 366 149V290Q366 305 352 305H79Q62 305 62 286Z"
+              fill="#235c4d"
+            />
+            <g transform="rotate(-13 200 160)">
+              <rect x="103" y="69" width="231" height="159" rx="12" fill="#fffdf4" />
+              <rect x="113" y="79" width="211" height="139" rx="7" fill="#e79062" />
+              <path d="M113 165Q150 122 200 170T324 150V217H113Z" fill="#b04829" />
+            </g>
+            <g transform="rotate(9 253 138)">
+              <rect x="155" y="59" width="219" height="159" rx="15" fill="#fffdf4" />
+              <rect x="164" y="68" width="201" height="141" rx="7" fill="#97c7c6" />
+              <circle cx="304" cy="111" r="25" fill="#ffec96" />
+              <path d="M164 173L212 101L259 156L291 125L365 191V209H164Z" fill="#407966" />
+              <path d="M164 170L212 143L248 168L295 151L365 179V209H164Z" fill="#164f46" />
+            </g>
+            <path
+              d="M76 178Q75 163 93 163H382Q401 163 396 181L367 290Q363 305 347 305H83Q67 305 70 290Z"
+              fill="#cced76"
+            />
+            <path
+              d="M212 205Q212 199 218 203L257 228Q263 232 257 236L218 262Q212 266 212 258Z"
+              fill="#164f46"
+            />
+            <path
+              d="M72 59L60 38M100 56L111 22M382 105L405 91"
+              stroke="#164f46"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <form id="login">
+          <span class="kicker">私人工作区</span>
+          <h1>打开拾片</h1>
+          <p>输入电脑上的访问口令，保存已授权的视频。</p>
+          <label for="password">访问口令</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="请输入访问口令"
+            required
+            maxlength="256"
+          />
+          <button class="primary" type="submit" disabled>
+            进入工作区 <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" hidden id="reconnect">重新连接</button>
+          <small>无需提供任何视频平台的账号或密码</small>
+        </form>
+      </section>
+      <section hidden id="desk">
+        <div class="columns">
+          <article class="card action">
+            <div class="bar">
+              <h1>保存视频</h1>
+              <span class="tag">单条链接</span>
+            </div>
+            <form id="parse">
+              <label for="link">视频链接或分享文案</label>
+              <div class="entry">
+                <textarea
+                  id="link"
+                  rows="3"
+                  required
+                  maxlength="4096"
+                  placeholder="粘贴视频链接或分享文案"
+                ></textarea>
+                <button type="button" id="paste">粘贴</button>
+              </div>
+              <label class="check"
+                ><input id="licensed" type="checkbox" />这是我的作品，或我已获作者授权</label
+              >
+              <button class="primary" type="submit">解析链接 <span aria-hidden="true">→</span></button>
+              <small>未勾选时仅处理平台允许下载的内容。提交即确认有权保存，禁止盗用。</small>
+            </form>
+            <div id="result" hidden aria-live="polite"></div>
+            <details>
+              <summary>平台与保存限制</summary>
+              <p>
+                Instagram、抖音均待真链接下载验证，目前可尝试解析。暂不处理其他平台。仅保存平台提供的原始版本，不移除已烧录的水印。
+              </p>
+              <p id="limit"></p>
+            </details>
+          </article>
+          <section class="card history">
+            <div class="bar">
+              <h2>历史任务 <span id="count"></span></h2>
+              <button id="refresh">刷新</button>
+            </div>
+            <div id="items"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <dialog id="help">
+      <div class="bar">
+        <h2>使用指南</h2>
+        <button id="close">关闭</button>
+      </div>
+      <h3>从链接到文件</h3>
+      <p>
+        粘贴一条公开链接，解析后选画质，点下载。电脑处理完成后，点「保存到设备」。文件仅短期保留，过期后需要重新解析。
+      </p>
+      <h3>iPhone</h3>
+      <p>
+        在 Safari
+        下载后打开「文件」的下载项，点视频，再点分享，选择「存储视频」。如果没有该选项，可先保留在「文件」里。长按保存按钮也可选择下载链接文件。
+      </p>
+      <p>要添加到主屏幕，在 Safari 点分享，下拉选择「添加到主屏幕」。</p>
+      <h3>安卓</h3>
+      <p>
+        点「保存到设备」，确认下载后在浏览器下载列表或「文件管理」查看。可从浏览器菜单选择「添加到主屏幕」。
+      </p>
+      <h3>只保存允许下载的内容</h3>
+      <p>不会登录平台，不处理私密、付费或受保护的作品。临时隧道地址变化后，请重新添加入口。</p>
+    </dialog>
+  </body>
+</html>
